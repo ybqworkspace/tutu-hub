@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>物理速查卡 · 符号与单位 Symbols &amp; Units Quick Card</title>
+<style>
+  :root{--blue:#2f6fed;--green:#1fa86c;--orange:#f59e0b;--red:#ef4444;--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;}
+  *{box-sizing:border-box;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+  body{margin:0;background:#fff;color:var(--ink);}
+  .wrap{max-width:840px;margin:0 auto;padding:14px;}
+  h1{font-size:19px;margin:0 0 2px;}
+  h1 span{font-size:12px;color:var(--mut);font-weight:400;}
+  .core{background:#eef4ff;border:1px solid #cdddff;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.65;margin:8px 0 12px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:680px){.grid{grid-template-columns:1fr;}}
+  .card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;}
+  .card.wide{grid-column:1 / -1;}
+  .card h2{font-size:13px;margin:0 0 7px;color:#374151;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .card h2 b{background:var(--blue);color:#fff;font-size:11px;border-radius:4px;padding:1px 6px;font-weight:600;}
+  .card h2 em{font-size:11px;color:var(--mut);font-style:normal;font-weight:400;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th,td{border-bottom:1px solid #f1f5f9;padding:3px 4px;text-align:left;vertical-align:top;}
+  th{color:var(--mut);font-weight:600;font-size:11.5px;}
+  .sym{font-style:italic;font-weight:700;color:var(--blue);}
+  .unit{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--green);}
+  .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#9333ea;}
+  .formula{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.8;white-space:pre-line;}
+  ul{margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.7;}
+  li{margin-bottom:3px;}
+  .k{color:var(--orange);font-weight:700;}
+  .term{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#0f766e;}
+  .warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.75;}
+  .warn b{color:#b45309;}
+  .tip{font-size:12px;color:var(--mut);line-height:1.6;margin-top:5px;}
+  svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fcfdff;margin-top:4px;}
+  .foot{font-size:11.5px;color:var(--mut);margin-top:12px;border-top:1px dashed var(--line);padding-top:8px;line-height:1.6;}
+  @media print{.wrap{max-width:100%;padding:0}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>物理速查卡 · 符号与单位 <span>Symbols, Units &amp; Terminal Velocity · IGCSE Physics 3.3–3.5</span></h1>
+  <div class="core">🎯 <b>核心一句</b>：物理量<b>符号</b>写<b>斜体</b>（<span class="sym">v</span>、<span class="sym">a</span>、<span class="sym">F</span>），<b>单位</b>写<b>正体</b>（<span class="unit">m/s</span>、<span class="unit">N</span>），数字与单位之间<b>空一格</b>（20 m/s，不写 20m/s）。</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><b>1</b> 物理量 ↔ 符号 ↔ 单位 <em>quantity · symbol · unit</em></h2>
+      <table>
+        <thead><tr><th>物理量 quantity</th><th>符号 symbol</th><th>单位 unit</th></tr></thead>
+        <tbody>
+          <tr><td>时间 time</td><td class="sym">t</td><td class="unit">s（秒）</td></tr>
+          <tr><td>速度 velocity</td><td class="sym">v</td><td class="unit">m/s</td></tr>
+          <tr><td>加速度 acceleration</td><td class="sym">a</td><td class="unit">m/s²</td></tr>
+          <tr><td>力 force</td><td class="sym">F</td><td class="unit">N（牛顿）</td></tr>
+          <tr><td>质量 mass</td><td class="sym">m</td><td class="unit">kg</td></tr>
+          <tr><td>重力场强 / 加速度</td><td class="sym">g</td><td class="unit">N/kg = m/s²</td></tr>
+          <tr><td>动量 momentum</td><td class="sym">p</td><td class="unit">kg·m/s</td></tr>
+          <tr><td>冲量 impulse</td><td class="sym">F</td><td class="unit">N·s（= kg·m/s）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><b>2</b> 书写 4 条铁律 <em>writing rules</em></h2>
+      <ul>
+        <li><b>符号斜体、单位正体</b>：<span class="sym">v</span> = 20 <span class="unit">m/s</span> ✓</li>
+        <li><b>数字与单位空一格</b>：20 m/s ✓ ／ 20m/s ✗</li>
+        <li><b>符号 ≠ 单位，不可混写</b>：写「<span class="sym">t</span> = 4 s」，不写「t = 4 s²」、不写「4 sec」</li>
+        <li><b>负号表示方向</b>：减速时 <span class="sym">a</span> = −5 m/s²（取运动方向为正）</li>
+      </ul>
+      <div class="tip">✅ 自检：算完先问「我的单位配对了吗？」——加速度一定带平方。</div>
+    </div>
+
+    <div class="card">
+      <h2><b>3</b> 减速度 3 步模板 <em>deceleration</em></h2>
+      <div class="formula">① 定正方向：一般取初速度方向为正
+② 套公式：a = (v − u) ÷ t
+     u = 初速度，v = 末速度，t = 时间
+③ 带符号 + 带单位作答</div>
+      <div class="formula">例：汽车以 20 m/s 行驶，刹车 4 s 停下
+a = (0 − 20) ÷ 4 = <b>−5 m/s²</b>
+→ 减速度大小 5 m/s²，方向与运动方向相反</div>
+      <div class="tip">❗最高频错法：写成 <span style="color:#ef4444">deceleration = 5 m/s</span>（漏平方）。加速度单位永远是 <span class="unit">m/s²</span>。</div>
+    </div>
+
+    <div class="card">
+      <h2><b>4</b> 终端速度 3 阶段 <em>terminal velocity</em></h2>
+      <ul>
+        <li><b>阶段 1｜刚下落</b>：重力 W = mg &gt; 阻力 D，合力向下 → <span class="sym">a</span> 最大，加速最快</li>
+        <li><b>阶段 2｜速度变大</b>：D 随速度↑而↑ → 合力↓ → <span class="sym">a</span>↓（v–t 曲线越来越平）</li>
+        <li><b>阶段 3｜平衡</b>：D = W，合力 = 0 → <span class="sym">a</span> = 0 → 匀速下落 = <b><span class="term">terminal velocity</span>（终端速度）</b></li>
+      </ul>
+      <svg viewBox="0 0 330 140" role="img" aria-label="velocity-time graph approaching terminal velocity">
+        <line x1="34" y1="116" x2="316" y2="116" stroke="#94a3b8"/>
+        <line x1="34" y1="116" x2="34" y2="14" stroke="#94a3b8"/>
+        <text x="320" y="120" font-size="10" fill="#64748b">t</text>
+        <text x="22" y="16" font-size="10" fill="#64748b">v</text>
+        <path d="M34,116 C64,56 110,38 310,35" fill="none" stroke="#2f6fed" stroke-width="2"/>
+        <line x1="34" y1="35" x2="310" y2="35" stroke="#1fa86c" stroke-dasharray="4 3"/>
+        <text x="196" y="29" font-size="9.5" fill="#1fa86c">terminal velocity</text>
+        <text x="42" y="108" font-size="9.5" fill="#64748b">加速</text>
+        <text x="140" y="76" font-size="9.5" fill="#64748b">斜率 = 加速度 a</text>
+      </svg>
+      <div class="tip">⚠️ 关键：<b>合力为零 ≠ 速度为零</b>——匀速下落时速度不为零！图上斜率 = <span class="sym">a</span>，线下面积 = 位移。</div>
+    </div>
+
+    <div class="card wide">
+      <h2><b>5</b> 大题题干关键词 <em>exam-stem words</em></h2>
+      <table>
+        <tbody>
+          <tr><td><span class="term">suggest</span></td><td>说明、意味着（不是"建议"）：<i>This suggests that…</i></td>
+              <td><span class="term">represent</span></td><td>表示、代表（图中面积 represents 位移）</td></tr>
+          <tr><td><span class="term">order</span></td><td>命令 / 次序</td>
+              <td><span class="term">atmosphere</span></td><td>大气层（物体在大气中受空气阻力）</td></tr>
+          <tr><td><span class="term">surface</span></td><td>表面；surface area 表面积</td>
+              <td><span class="term">reaction time</span></td><td>反应时间</td></tr>
+          <tr><td><span class="term">balanced forces</span></td><td>平衡力（合力为零）</td>
+              <td><span class="term">resultant / net force</span></td><td>合外力</td></tr>
+          <tr><td><span class="term">air resistance / drag</span></td><td>空气阻力 / 流体阻力</td>
+              <td><span class="term">brake / braking distance</span></td><td>刹车 / 刹车距离</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card wide">
+      <h2><b>6</b> 易错点 TOP 3 <em>common mistakes</em></h2>
+      <div class="warn">
+        <b>① 符号当单位</b>：写成「v = 20 v」✗ → 20 <span class="unit">m/s</span> ✓<br>
+        <b>② 漏平方</b>：加速度写「5 m/s」✗ → 5 <span class="unit">m/s²</span> ✓<br>
+        <b>③ 混淆 g</b>：<span class="unit">N/kg</span> 是重力场强（配 W = mg），<span class="unit">m/s²</span> 是加速度（配 a）——两个数值都是 9.8，但要跟公式配。
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    📌 对应 Cambridge IGCSE Physics 3.3 Falling and turning / 3.4 Force, mass and acceleration / 3.5 Momentum ｜ 级别：<b>考点级</b>（考纲直连）<br>
+    🌍 地学连接：地球重力场 g 并非处处 9.8 N/kg——随纬度和高度略有变化，这就是地球物理卫星测重力场（gravity survey）的物理基础。<br>
+    制作：Tutu · 2026-09-13 ｜ 配套互动游戏：跳伞救援 · 单位大作战（physics/unit-rescue-game.html）
+  </div>
+</div>
+</body>
+</html>
