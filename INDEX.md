@@ -7,6 +7,7 @@
 
 | 学科 | 素材 | 类型 | 级别 | 地学连接 | 仓库 | 链接 |
 |---|---|---|---|---|---|---|
+| 物理 | 跳伞救援 · 单位大作战 | 动态演示 | 考点级（3.3–3.5 力与运动） | 行星大气与阻力 | tutu-hub | /physics/physics-unit-rescue-game.html |
 | 物理 | 物理符号与单位速查卡 | 动态演示 | 考点级（Force & Motion 3.3–3.5） | 重力场 g 的测量 | tutu-hub | /physics/physics-unit-symbol-card.html |
 | 化学 | 离子训练营 Ion Lab | 动态演示 | 考点级（离子符号/电荷/化学式） | 矿物=离子化合物 | tutu-hub | /chemistry/ion-trainer-demo.html |
 | 计算机 | 神经元训练模拟器 | 动态演示 | 考点级（AI/机器学习基础） | AI 分析地质数据 | tutu-hub | /compsci/nn-trainer-demo.html |

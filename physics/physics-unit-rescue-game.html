@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跳伞救援 · 单位大作战 Unit Rescue</title>
+<style>
+  :root{--blue:#2f6fed;--green:#1fa86c;--orange:#f59e0b;--red:#ef4444;--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;}
+  *{box-sizing:border-box;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+  body{margin:0;background:#fff;color:var(--ink);}
+  .wrap{max-width:820px;margin:0 auto;padding:14px;}
+  h1{font-size:18px;margin:0 0 2px;}
+  h1 span{font-size:12px;color:var(--mut);font-weight:400;}
+  .hud{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px;}
+  .hud>div{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12.5px;color:var(--mut);}
+  .hud b{color:var(--ink);font-size:14px;}
+  .altwrap{height:12px;background:#eef2f7;border-radius:6px;overflow:hidden;margin:4px 0 10px;}
+  .altwrap>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#1fa86c,#2f6fed);transition:width .35s;}
+  .tabs{display:flex;gap:8px;margin-bottom:10px;}
+  .tabs button{border:1px solid var(--line);background:#fff;color:var(--mut);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;}
+  .tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;}
+  .stage{border:1px solid var(--line);border-radius:12px;padding:14px;}
+  .qtag{font-size:11.5px;color:var(--blue);background:#eef4ff;border-radius:20px;padding:2px 10px;display:inline-block;margin-bottom:10px;}
+  .bigbox{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:30px;font-weight:700;color:var(--blue);text-align:center;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:14px;margin-bottom:10px;}
+  .qtext{font-size:14px;margin-bottom:10px;line-height:1.6;}
+  .opts{display:grid;gap:8px;}
+  .opts button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 12px;font-size:13.5px;cursor:pointer;line-height:1.5;transition:.12s;}
+  .opts button:hover{border-color:var(--blue);background:#f5f9ff;}
+  .opts button.ok{background:#e8f8f0;border-color:var(--green);}
+  .opts button.no{background:#fdecec;border-color:var(--red);}
+  .opts button:disabled{cursor:default;}
+  .fb{margin-top:12px;font-size:13px;line-height:1.7;border-radius:9px;padding:10px 12px;display:none;}
+  .fb.show{display:block;}
+  .fb.good{background:#e8f8f0;border:1px solid #b7e4cd;color:#14532d;}
+  .fb.bad{background:#fdecec;border:1px solid #f6c7c7;color:#7f1d1d;}
+  .next{margin-top:12px;background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 18px;font-size:13.5px;cursor:pointer;display:none;}
+  .next.show{display:inline-block;}
+  .simgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:680px){.simgrid{grid-template-columns:1fr;}}
+  .slider-row{margin-bottom:10px;font-size:12.5px;}
+  .slider-row label{display:flex;justify-content:space-between;gap:6px;}
+  .slider-row b{color:var(--blue);}
+  input[type=range]{width:100%;accent-color:var(--blue);margin-top:2px;}
+  .kv{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0;border-bottom:1px solid #f4f6f9;}
+  .kv b{font-family:ui-monospace,Menlo,monospace;}
+  .btnrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+  .btnrow button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;}
+  .btnrow button.pri{background:var(--green);border-color:var(--green);color:#fff;font-weight:600;}
+  .status{font-size:12.5px;color:var(--mut);line-height:1.6;margin-top:8px;min-height:52px;}
+  .status b{color:var(--orange);}
+  svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fcfdff;}
+  .legend{font-size:11.5px;color:var(--mut);margin-top:4px;line-height:1.6;}
+  .distag{font-size:11px;background:#fff7e6;color:#b45309;border:1px solid #fde68a;border-radius:20px;padding:3px 10px;display:inline-block;margin-top:10px;}
+  .review{margin-top:10px;font-size:12.5px;line-height:1.75;}
+  .review div{border-left:3px solid var(--orange);padding:4px 0 4px 8px;margin-bottom:6px;background:#fffdf7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>跳伞救援 · 单位大作战 <span>Unit Rescue · symbols, units &amp; terminal velocity</span></h1>
+  <div class="hud">
+    <div>得分 <b id="score">0</b></div>
+    <div>连击 <b id="streak">0</b></div>
+    <div>进度 <b id="prog">0/12</b></div>
+    <div>高度 <b id="alt">3000</b> m</div>
+  </div>
+  <div class="altwrap"><i id="altfill"></i></div>
+
+  <div class="tabs">
+    <button id="tabQuiz" class="on" type="button">① 跳伞挑战</button>
+    <button id="tabLab" type="button">② 终端速度实验室</button>
+  </div>
+
+  <section id="paneQuiz"></section>
+
+  <section id="paneLab" hidden>
+    <div class="simgrid">
+      <div class="stage">
+        <div class="qtag">控制台 Controls</div>
+        <div class="slider-row"><label>质量 mass m <b id="mV">70 kg</b></label><input type="range" id="m" min="40" max="120" step="5" value="70"></div>
+        <div class="slider-row"><label>阻力系数 drag k（F<sub>阻</sub> = k·v²）<b id="kV">1.00</b></label><input type="range" id="k" min="0.20" max="2.50" step="0.05" value="1.00"></div>
+        <div class="kv"><span>重力 W = mg</span><b id="Wv">—</b></div>
+        <div class="kv"><span>空气阻力 D = k·v²</span><b id="Dv">—</b></div>
+        <div class="kv"><span>合力 F<sub>合</sub> = W − D</span><b id="Fv">—</b></div>
+        <div class="kv"><span>加速度 a = F<sub>合</sub>/m</span><b id="Av">—</b></div>
+        <div class="kv"><span>速度 v</span><b id="Vv">—</b></div>
+        <div class="kv"><span>终端速度 v<sub>t</sub> = √(mg/k)</span><b id="VTv">—</b></div>
+        <div class="btnrow">
+          <button id="playBtn" class="pri" type="button">▶ 开始下落</button>
+          <button id="resetBtn" type="button">↺ 重置</button>
+        </div>
+        <div class="status" id="simStatus">拖动滑杆设定跳伞者的质量与空气阻力，然后点「开始下落」，观察速度如何逼近终端速度。</div>
+        <div class="distag">级别：考点级（IGCSE 3.3 Falling and turning）· 简化模型：阻力与速度平方成正比</div>
+      </div>
+      <div>
+        <svg id="forceSvg" viewBox="0 0 340 220" role="img" aria-label="forces on the skydiver"></svg>
+        <svg id="vtSvg" viewBox="0 0 340 220" role="img" aria-label="velocity time graph" style="margin-top:10px;"></svg>
+        <div class="legend">⬇ 红箭头 = 重力 W（恒定）｜⬆ 蓝箭头 = 空气阻力 D（随 v² 增大）。两者相等时合力为 0。</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var G = 9.8;
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ================= 跳伞挑战（测验） ================= */
+  var CLS = [
+    {item:"m/s²", ans:1, why:"m/s² 是加速度的单位（读作「米每二次方秒」），不是符号。"},
+    {item:"a", ans:0, why:"a 是加速度的符号（斜体），单位要写成 m/s²。"},
+    {item:"5", ans:2, why:"5 只是数值，必须配上单位才有物理意义（如 5 m/s²）。"},
+    {item:"N", ans:1, why:"N（牛顿）是力的单位。"},
+    {item:"v", ans:0, why:"v 是速度的符号，单位是 m/s。"},
+    {item:"kg·m/s", ans:1, why:"kg·m/s 是动量的单位（也等于 N·s）。"},
+    {item:"N/kg", ans:1, why:"N/kg 是重力场强 g 的单位，和 m/s² 等价。"},
+    {item:"F", ans:0, why:"F 是力的符号，单位是 N。"},
+    {item:"250", ans:2, why:"250 是数值，要写清单位（如 250 N）。"},
+    {item:"t", ans:0, why:"t 是时间的符号，单位是 s（秒）。"}
+  ];
+  var ERR = [
+    {q:"哪一项写法有错？", opts:["v = 20 m/s","a = 5 m/s","t = 4 s"], ans:1,
+     why:"加速度单位是 m/s²，漏了平方 → 应为 a = 5 m/s²。"},
+    {q:"哪一项单位写错了？", opts:["F = 10 N","g = 9.8 N/kg","p = 3 kg/s"], ans:2,
+     why:"动量 p = mv，单位是 kg·m/s（不是 kg/s）。"},
+    {q:"减速度计算，哪一项有问题？", opts:["a = (0 − 20) ÷ 4 = −5 m/s²","deceleration = 5 m/s","取运动方向为正，减速时 a 为负"], ans:1,
+     why:"单位错了：应为 5 m/s²，并说明方向与运动相反。"},
+    {q:"哪一项数字与单位之间少了空格？", opts:["20 m/s","20m/s","4 s"], ans:1,
+     why:"数字与单位之间要空一格，规范写法是 20 m/s。"},
+    {q:"哪一项把「符号」和「单位」混在一起了？", opts:["t = 4 s","v = 20 v","a = −5 m/s²"], ans:1,
+     why:"v = 20 v 里右边应是单位 m/s，符号不能当单位用。"}
+  ];
+  var VOC = [
+    {t:"suggest", opts:["建议吃点东西","说明、意味着","拒绝","加速"], ans:1,
+     why:"物理题里 suggest 常表示「说明、意味着」，如 This suggests that…"},
+    {t:"represent", opts:["表示、代表","抵抗","重新出现","礼物"], ans:0,
+     why:"represent = 表示；例如图线下的面积 represents 位移。"},
+    {t:"atmosphere", opts:["气氛","大气层","原子","吸引力"], ans:1,
+     why:"atmosphere = 大气层；物体在大气中运动受到空气阻力。"},
+    {t:"terminal velocity", opts:["终端速度（最终匀速）","极限加速度","平均速度","初速度"], ans:0,
+     why:"terminal velocity = 阻力与重力平衡时的匀速下落速度。"},
+    {t:"balanced forces", opts:["非平衡力","平衡力","合外力","重力"], ans:1,
+     why:"balanced forces = 平衡力，合力为零，运动状态不变。"},
+    {t:"reaction time", opts:["反应时间","反应力","制动距离","加速度时间"], ans:0,
+     why:"reaction time = 反应时间，是刹车总距离的一部分。"}
+  ];
+  var QTYPES = ["cls","cls","cls","cls","cls","cls","err","err","err","voc","voc","voc"];
+
+  var qs = [], idx = 0, score = 0, streak = 0, alt = 3000, correctCount = 0, wrongLog = [], locked = false;
+
+  function shuffle(a){
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function buildQuestions(){
+    var cls = shuffle(CLS).slice(0, 6);
+    var err = shuffle(ERR).slice(0, 3);
+    var voc = shuffle(VOC).slice(0, 3);
+    var pool = [];
+    cls.forEach(function(o){ pool.push({type:"cls", item:o.item, ans:o.ans, why:o.why}); });
+    err.forEach(function(o){ pool.push({type:"err", q:o.q, opts:o.opts, ans:o.ans, why:o.why}); });
+    voc.forEach(function(o){ pool.push({type:"voc", term:o.t, opts:o.opts, ans:o.ans, why:o.why}); });
+    // 固定交错顺序：cls,err,voc 轮流，保证节奏
+    var out = [], ci = 0, ei = 0, vi = 0;
+    for (var i = 0; i < 12; i++){
+      var t = QTYPES[i];
+      if (t === "cls") out.push(pool[ci++]);
+      else if (t === "err") out.push(pool[6 + ei++]);
+      else out.push(pool[9 + vi++]);
+    }
+    return out;
+  }
+  function hud(){
+    $("score").textContent = score;
+    $("streak").textContent = streak;
+    $("prog").textContent = Math.min(idx, 12) + "/12";
+    $("alt").textContent = Math.max(0, Math.round(alt));
+    $("altfill").style.width = Math.max(0, Math.min(100, alt / 3000 * 100)) + "%";
+  }
+  function renderQuestion(){
+    var pane = $("paneQuiz");
+    if (idx >= qs.length){ renderResult(); return; }
+    var q = qs[idx];
+    locked = false;
+    var html = '<div class="stage">';
+    html += '<div class="qtag">第 ' + (idx + 1) + ' / 12 题 · ' +
+            (q.type === "cls" ? "符号 / 单位 / 数值" : q.type === "err" ? "错误排查 · spot the error" : "题干词速读 · exam word") +
+            '</div>';
+    if (q.type === "cls"){
+      html += '<div class="bigbox">' + q.item + '</div>';
+      html += '<div class="qtext">它属于哪一类？</div>';
+      html += '<div class="opts" id="opts">' +
+        '<button type="button" data-o="0">物理量符号 symbol</button>' +
+        '<button type="button" data-o="1">单位 unit</button>' +
+        '<button type="button" data-o="2">数值 value</button></div>';
+    } else if (q.type === "err"){
+      html += '<div class="qtext">' + q.q + '</div><div class="opts" id="opts">';
+      q.opts.forEach(function(o, i){ html += '<button type="button" data-o="' + i + '">' + o + '</button>'; });
+      html += '</div>';
+    } else {
+      html += '<div class="bigbox" style="font-family:inherit;font-size:22px;">' + q.term + '</div>';
+      html += '<div class="qtext">在物理题里它是什么意思？</div><div class="opts" id="opts">';
+      q.opts.forEach(function(o, i){ html += '<button type="button" data-o="' + i + '">' + o + '</button>'; });
+      html += '</div>';
+    }
+    html += '<div class="fb" id="fb"></div><button class="next" id="next" type="button">下一题 →</button></div>';
+    pane.innerHTML = html;
+
+    var btns = pane.querySelectorAll("#opts button");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].addEventListener("click", onAnswer);
+    }
+    $("next").addEventListener("click", function(){ idx++; renderQuestion(); });
+    hud();
+  }
+  function onAnswer(e){
+    if (locked) return;
+    locked = true;
+    var q = qs[idx];
+    var pick = parseInt(e.currentTarget.getAttribute("data-o"), 10);
+    var ok = pick === q.ans;
+    var btns = $("opts").querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].disabled = true;
+      var o = parseInt(btns[i].getAttribute("data-o"), 10);
+      if (o === q.ans) btns[i].classList.add("ok");
+      else if (o === pick) btns[i].classList.add("no");
+    }
+    var fb = $("fb");
+    if (ok){
+      correctCount++;
+      score += 10 + Math.min(streak, 5) * 2;
+      streak++;
+      alt -= 150;
+      fb.className = "fb good show";
+      fb.innerHTML = "✅ 正确！" + q.why;
+    } else {
+      streak = 0;
+      alt -= 400;
+      wrongLog.push(q);
+      fb.className = "fb bad show";
+      fb.innerHTML = "❌ 再看一眼：" + q.why;
+    }
+    hud();
+    $("next").classList.add("show");
+    $("next").textContent = (idx === qs.length - 1) ? "查看结果 🏁" : "下一题 →";
+  }
+  function renderResult(){
+    var pane = $("paneQuiz");
+    var safe = alt > 0 && correctCount >= 9;
+    var title = safe ? "🎉 安全着陆！" : (alt > 0 ? "🪂 迫降成功，但还不够稳" : "⚠️ 高度耗尽，需要再来一次");
+    var html = '<div class="stage"><div class="qtag">挑战结束 Result</div>';
+    html += '<div class="qtext" style="font-size:16px;font-weight:700;">' + title + '</div>';
+    html += '<div class="kv"><span>正确率</span><b>' + correctCount + ' / 12</b></div>';
+    html += '<div class="kv"><span>得分</span><b>' + score + '</b></div>';
+    html += '<div class="kv"><span>剩余高度</span><b>' + Math.max(0, Math.round(alt)) + ' m</b></div>';
+    if (wrongLog.length){
+      html += '<div class="review"><div style="border:0;background:none;padding-left:0;font-weight:700;">需要加强的点：</div>';
+      wrongLog.forEach(function(q){
+        var label = q.type === "cls" ? ("符号/单位判断：" + q.item) : q.type === "voc" ? ("词汇：" + q.term) : "纠错题";
+        html += '<div>' + label + ' —— ' + q.why + '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="review"><div>12 题全对，符号与单位已经拿捏住了 💪</div></div>';
+    }
+    html += '<div class="btnrow"><button class="pri" id="again" type="button">↺ 再来一局</button>' +
+            '<button id="toLab" type="button">去实验室玩玩 →</button></div></div>';
+    pane.innerHTML = html;
+    $("again").addEventListener("click", startGame);
+    $("toLab").addEventListener("click", function(){ switchTab("lab"); });
+    hud();
+  }
+  function startGame(){
+    qs = buildQuestions();
+    idx = 0; score = 0; streak = 0; alt = 3000; correctCount = 0; wrongLog = [];
+    renderQuestion();
+  }
+
+  /* ================= 终端速度实验室 ================= */
+  var mass = 70, kdrag = 1.00;
+  var sim = { running:false, t:0, v:0, pts:[], last:0, raf:0 };
+
+  function vTerm(){ return Math.sqrt(mass * G / kdrag); }
+  function fmt(x, d){ return x.toFixed(d === undefined ? 1 : d); }
+
+  function simStatusText(v, a){
+    var vt = vTerm();
+    if (v < vt * 0.985){
+      return "重力 W 大于阻力 D → 合力向下 → 仍然在加速（a &gt; 0）。<b>为什么曲线越来越平？</b> v ↑ → D = k·v² ↑ → 合力 W−D ↓ → a ↓。";
+    }
+    if (Math.abs(a) > 0.05){
+      return "快接近平衡了：D 已经非常接近 W，合力很小 → 加速度很小，速度几乎不再变化。";
+    }
+    return "D ≈ W，合力 ≈ 0 → a ≈ 0 → 匀速下落，这就是 <b>terminal velocity（终端速度）</b>：" + fmt(vt) + " m/s。<b>注意：合力为零，但速度不为零！</b>";
+  }
+  function updateNumbers(v){
+    var W = mass * G;
+    var D = kdrag * v * v;
+    var F = W - D;
+    var a = F / mass;
+    $("Wv").textContent = fmt(W, 0) + " N";
+    $("Dv").textContent = fmt(D, 0) + " N";
+    $("Fv").textContent = fmt(F, 0) + " N";
+    $("Av").textContent = fmt(a, 2) + " m/s²";
+    $("Vv").textContent = fmt(v, 1) + " m/s";
+    $("VTv").textContent = fmt(vTerm(), 1) + " m/s";
+    return { W:W, D:D, a:a };
+  }
+  function drawForces(v){
+    var d = updateNumbers(v);
+    var maxF = Math.max(d.W, 1);
+    var wLen = 80 * (d.W / maxF);
+    var dLen = 80 * (Math.min(d.D, d.W * 1.2) / maxF);
+    var cx = 170;
+    var svg = '<defs>' +
+      '<marker id="arrR" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#ef4444"/></marker>' +
+      '<marker id="arrB" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#2f6fed"/></marker>' +
+      '</defs>';
+    svg += '<text x="12" y="20" font-size="11" fill="#64748b">受力示意 force diagram</text>';
+    svg += '<line x1="60" y1="110" x2="280" y2="110" stroke="#e2e8f0" stroke-dasharray="3 3"/>';
+    svg += '<circle cx="' + cx + '" cy="110" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>';
+    svg += '<text x="' + (cx - 10) + '" y="114" font-size="11" fill="#92400e">🪂</text>';
+    // 重力向下
+    svg += '<line x1="' + cx + '" y1="123" x2="' + cx + '" y2="' + (123 + wLen) + '" stroke="#ef4444" stroke-width="3" marker-end="url(#arrR)"/>';
+    svg += '<text x="' + (cx + 8) + '" y="' + (128 + wLen) + '" font-size="11" fill="#ef4444">W = ' + fmt(d.W, 0) + ' N</text>';
+    // 阻力向上
+    if (dLen > 2){
+      svg += '<line x1="' + (cx + 0) + '" y1="97" x2="' + (cx + 0) + '" y2="' + (97 - dLen) + '" stroke="#2f6fed" stroke-width="3" marker-end="url(#arrB)"/>';
+      svg += '<text x="' + (cx + 8) + '" y="' + (92 - dLen) + '" font-size="11" fill="#2f6fed">D = ' + fmt(d.D, 0) + ' N</text>';
+    }
+    $("forceSvg").innerHTML = svg;
+    $("simStatus").innerHTML = simStatusText(v, d.a);
+  }
+  function drawGraph(){
+    var W = 340, H = 220, L = 40, B = 180, T = 20, R = 322;
+    var vmax = Math.max(vTerm() * 1.25, 5);
+    var tmax = 25;
+    var svg = '<text x="10" y="16" font-size="11" fill="#64748b">速度–时间图像 v–t graph</text>';
+    svg += '<line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#94a3b8"/>';
+    svg += '<line x1="' + L + '" y1="' + B + '" x2="' + L + '" y2="' + T + '" stroke="#94a3b8"/>';
+    svg += '<text x="' + (R - 6) + '" y="' + (B + 14) + '" font-size="10" fill="#64748b">t / s</text>';
+    svg += '<text x="14" y="' + (T + 4) + '" font-size="10" fill="#64748b">v</text>';
+    // 终端速度虚线
+    var yvt = B - (vTerm() / vmax) * (B - T);
+    svg += '<line x1="' + L + '" y1="' + yvt + '" x2="' + R + '" y2="' + yvt + '" stroke="#1fa86c" stroke-dasharray="4 3"/>';
+    svg += '<text x="' + (R - 96) + '" y="' + (yvt - 4) + '" font-size="10" fill="#1fa86c">v_t = ' + fmt(vTerm(), 1) + ' m/s</text>';
+    // 网格刻度
+    [0.5, 1].forEach(function(f){
+      var y = B - f * (B - T);
+      svg += '<line x1="' + L + '" y1="' + y + '" x2="' + R + '" y2="' + y + '" stroke="#f1f5f9"/>';
+    });
+    if (sim.pts.length > 1){
+      var pts = sim.pts.map(function(p){
+        var x = L + Math.min(p.t / tmax, 1) * (R - L);
+        var y = B - Math.min(p.v / vmax, 1) * (B - T);
+        return x.toFixed(1) + "," + y.toFixed(1);
+      });
+      svg += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#2f6fed" stroke-width="2.2"/>';
+    }
+    // 当前点
+    var cl = sim.pts[sim.pts.length - 1];
+    if (cl){
+      var cx2 = L + Math.min(cl.t / tmax, 1) * (R - L);
+      var cy2 = B - Math.min(cl.v / vmax, 1) * (B - T);
+      svg += '<circle cx="' + cx2.toFixed(1) + '" cy="' + cy2.toFixed(1) + '" r="3.5" fill="#f59e0b"/>';
+    }
+    $("vtSvg").innerHTML = svg;
+  }
+  function step(now){
+    if (!sim.running) return;
+    var dt = 0.05;
+    var a = G - kdrag * sim.v * sim.v / mass;
+    sim.v = Math.max(0, sim.v + a * dt);
+    sim.t += dt;
+    sim.pts.push({ t: sim.t, v: sim.v });
+    drawForces(sim.v);
+    drawGraph();
+    if (sim.t >= 25 || (sim.v >= vTerm() * 0.999 && Math.abs(a) < 0.01)){
+      sim.running = false;
+      $("playBtn").textContent = "▶ 继续";
+      drawForces(sim.v);
+    } else {
+      sim.raf = window.requestAnimationFrame(step);
+    }
+  }
+  function resetSim(){
+    sim.running = false;
+    if (sim.raf) window.cancelAnimationFrame(sim.raf);
+    sim.t = 0; sim.v = 0; sim.pts = [];
+    $("playBtn").textContent = "▶ 开始下落";
+    drawForces(0); drawGraph();
+  }
+  function togglePlay(){
+    if (sim.running){
+      sim.running = false;
+      if (sim.raf) window.cancelAnimationFrame(sim.raf);
+      $("playBtn").textContent = "▶ 继续";
+    } else {
+      sim.running = true;
+      $("playBtn").textContent = "⏸ 暂停";
+      sim.raf = window.requestAnimationFrame(step);
+    }
+  }
+
+  /* ================= 标签切换 ================= */
+  function switchTab(which){
+    var quiz = which === "quiz";
+    $("paneQuiz").hidden = !quiz;
+    $("paneLab").hidden = quiz;
+    $("tabQuiz").classList.toggle("on", quiz);
+    $("tabLab").classList.toggle("on", !quiz);
+    if (!quiz){ drawForces(sim.v); drawGraph(); }
+  }
+
+  /* ================= 初始化 ================= */
+  $("tabQuiz").addEventListener("click", function(){ switchTab("quiz"); });
+  $("tabLab").addEventListener("click", function(){ switchTab("lab"); });
+  $("m").addEventListener("input", function(){
+    mass = parseFloat(this.value); $("mV").textContent = mass + " kg"; resetSim();
+  });
+  $("k").addEventListener("input", function(){
+    kdrag = parseFloat(this.value); $("kV").textContent = kdrag.toFixed(2); resetSim();
+  });
+  $("playBtn").addEventListener("click", togglePlay);
+  $("resetBtn").addEventListener("click", resetSim);
+
+  startGame();
+  resetSim();
+})();
+</script>
+</body>
+</html>
