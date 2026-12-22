@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>标书助手 · 勘察/测绘/管网 优化建议方案</title><style>body{font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#1e293b;background:#f3f5f7;margin:0;padding:18px}.wrap{max-width:860px;margin:0 auto;background:#fff;border:1px solid #dbe2e8;border-radius:8px;padding:18px 16px 30px}h1{font-size:21px;color:#153c5b;margin:.2em 0 .5em;line-height:1.35}h2{font-size:17px;color:#175087;border-bottom:2px solid #175087;padding-bottom:6px;margin:1.6em 0 .6em}h3{font-size:15px;color:#153c5b;margin:1.2em 0 .4em}p,li{color:#334155}code{background:#eef4fa;color:#0f4c81;padding:1px 5px;border-radius:4px;font-size:13px;word-break:break-all}table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px;display:block;overflow-x:auto}th{background:#175087;color:#fff;font-weight:600}th,td{border:1px solid #cdd8e3;padding:7px 9px;text-align:left;vertical-align:top;min-width:64px}tr:nth-child(even) td{background:#f6f9fc}blockquote{margin:10px 0;padding:8px 12px;background:#f1f6fb;border-left:4px solid #2b7de9;color:#475569;font-size:13.5px}li{margin:4px 0}@media(max-width:600px){body{padding:10px}h1{font-size:19px}}</style><div class="wrap"><h1>标书助手：勘察 / 测绘 / 管网检测排查类 优化建议方案</h1>
+
+<p>&gt; 依据：标书助手 v12.16.0 现有文档与脚本（领域配置、领域图元映射、配图密度规则、页面内图元拼版规则、S8 三轨版式、行业写作 delta）</p>
+<p>&gt; 参考样例：刚拆解的 40 页投标页（蓝白灰主色、页眉页脚统一、主图+局部多图页、蓝底白标签）</p>
+<p>&gt; 日期：2026-12-22</p>
+
+<h2>一、结论先行</h2>
+
+<p>现有技能对三个领域的「骨架」已经齐（6 个领域配置、13 类配图、54 个专业图元、11 块写作 delta），<strong>缺口集中在“怎么把专业图元用对、用准、用得像一份测绘/检测报告”</strong>。建议按 P0/P1/P2 三档推进，先补 4 个 P0 问题，再做图元扩容与版式升级。</p>
+
+<h2>二、现状盘点（三个领域）</h2>
+
+<table><thead><tr><th>领域</th><th>领域配置</th><th>专业图元（新增/复用）</th><th>已有亮点</th><th>主要短板</th></tr></thead><tbody>
+<tr><td>工程勘察</td><td>工程勘察.md（measured_map_mode=true, workbreak_lib）</td><td>新增 13 / 复用 3</td><td>柱状图、剖面图、CPT/SPT 曲线、液化判别、岩面埋深等图元齐全；预分析立场红线明确</td><td>图元集中在「成果图」，缺「过程/布孔/取样」示意；勘察常见“资料收集-现场踏勘-外业-内业-成果”工艺链只靠通用流程图</td></tr>
+<tr><td>工程测量/测绘</td><td>工程测量.md（measured_map_mode=true）</td><td>新增 9 / 复用 4</td><td>控制网、水准路线、像控点、倾斜摄影、变形监测曲线</td><td>缺“精度闭合链/坐标转换”的专用逻辑图；缺“成果检验（二级检查一级验收）”质控图；图例库/实测图框规范未单列</td></tr>
+<tr><td>管网排查/管道检测</td><td>管网排查.md（measured_map_mode=true，含 _md 全文库）</td><td>新增 3 / 复用 5</td><td>CCTV 缺陷等级、检测原理、雨污拓扑；历史标书全文本可检索</td><td>图元数量最少；有限空间、井口作业、混错接溯源、清淤工艺缺“专用图元”；平面图件命中的信号词偏少</td></tr>
+</tbody></table>
+
+<h2>三、P0 级建议（先做，投入小、收益大）</h2>
+
+<h3>P0-1 领域路由：补全“测量”和“测绘”的领域 id 解析</h3>
+<li>现状：已核实——<code>领域图元映射.json</code> 里 <code>测量</code>（8 条）和 <code>测绘</code>（5 条）的 <code>领域id</code> 都已是 <code>surveying</code>，<code>resolve_project_domains</code> 按 <code>领域配置统一.md</code> 的 name=工程测量 + aliases（测绘/工程测绘/控制测量/地形测量/规划测量/建筑工程测量/变形监测/市政工程测量）匹配，<strong>这条链路本身能跑通</strong>（我之前的担心不成立）。真正的缺口是别名表里没有“管线测量/管线探测/地籍/房产测绘/无人机航测/零星测绘/竣工测量/土石方测量”这些常见项目名用词，项目名写“××管线探测”或“××房产测绘”时可能解析不到 <code>surveying</code> 而退回全扫。</li>
+<li>建议：只补别名表（领域配置统一.md 的 surveying aliases），不要把图元映射的 <code>领域</code> 字段改成统一值（<code>领域</code> 字段目前只作展示，过滤走 <code>领域id</code>，动它反而会破坏现有消费）。</li>
+<li>验收：用一个项目名含“测绘”和一个含“管道检测”的样例，<code>match_figure</code> 输出的图元领域分别正确，且不跨领域误报。</li>
+
+<h3>P0-2 管网检测（管道检测）图元扩容 4 个</h3>
+<p>三个领域里管网图元最少（新增仅 3），而它恰恰是“图最多”的领域。建议补：</p>
+<p>1. <strong>混错接溯源路径图</strong>（逻辑图/结构图）：信号词“混错接、溯源、雨污混流、排口”。正文已写“以雨水排口为起点沿上游逐段排查”，图应能表达“排口→支管→出户管”的溯源路径。</p>
+<p>2. <strong>有限空间/井口作业安全布置图</strong>（场景图，行业专属）：信号词“有限空间、下井、通风、气体检测”。这是管网排查的高频得分点，也符合现有“忌未通风即下井”红线。</p>
+<p>3. <strong>清淤疏通工艺流程图</strong>（流程图）：目前 <code>清淤工艺流程图</code> 已登记但归“复用”，走通用流程图框架，容易被 AI 画成通用施工流程；建议升级为行业专属（复用也可，但需在行业 delta 里给“封堵-降水-通风-冲洗-吸污-检测”的固定节点顺序）。</p>
+<p>4. <strong>管道检测分段编号平面图</strong>（平面图件，实测模式）：信号词“检测分段、分段编号、检测范围”；现有“管网分布图”信号词只有 4 个，命中率低。</p>
+<li>验收：在标书正文出现上述信号词时，<code>s8_figure.match_figure</code> 能命中并注入页面内图块，且注入的 prompt 带“有限空间先通风再检测”“分流/合流线型区分”的行业约束。</li>
+
+<h3>P0-3 实测图件的硬约束做成可校验项</h3>
+<li>现状：规则写了“实测图件必须有图框/指北针/比例尺/图例四要素”“剖面图地层比例成比例”，但 <code>s8_figure.py</code> 只做匹配注入，不校验生成结果。</li>
+<li>建议：在 <code>s8_review_contract.py</code>（或 <code>s8a_prompt_check.py</code>）增加一条“实测模式图件四要素检查”：对 <code>measured_map_mode=true</code> 的领域，检查 prompt 是否包含“图框/指北针/比例尺/图例”，缺一则在 <code>images/_manifest.json</code> 标 <code>needs_fix</code>；不入硬门禁，先做软提示。</li>
+<li>验收：跑一遍带实测图元的样例，manifest 中出现可定位的 <code>missing_elements</code> 字段。</li>
+
+<h3>P0-4 密度口径统一到代码</h3>
+<li>现状：<code>配图密度调控规则.md</code> 的旧表（≥8 分配 36-40 张）与 <code>s8_common.py WEIGHT_TIERS</code>（≥15 分 8-10 张/万字）不同轴，文档自己也说“以代码为准”。新人按文档做会算错。</li>
+<li>建议：把旧表移到“历史经验参考”附录并加醒目标注；正文只保留 4 档（厚配/标配/薄配/点缀）与 <code>s8_common.py</code> 同字；在 <code>s8_image_planner.py</code> 输出里打印当前档位与预算。</li>
+<li>验收：任选一个勘察项目，planner 日志能直接看到“评分 12 分 → 标配 → 预算 X 张”。</li>
+
+<h2>四、P1 级建议（图元与版式升级）</h2>
+
+<h3>P1-1 勘察类：补“过程图元”而不只是“成果图元”</h3>
+<p>现有 13 个新增图元几乎都是成果图（柱状图/剖面/曲线/等值线）。可补：</p>
+<li><strong>钻孔布置与取样示意图</strong>（平面图/剖面图组合）：信号词“布孔、取样、标贯点”；表达“孔距、孔深、取样深度”。</li>
+<li><strong>现场踏勘/资料收集示意图</strong>（逻辑图）：勘察投标的“第一红线”是预分析立场，图可以表达“已核实/资料推断/待验证”三层，防止正文和图口径不一。</li>
+<li><strong>区域地质图/邻孔分布</strong>已有，建议补“区域地质图图例库”，避免 AI 编造断层、褶皱符号。</li>
+
+<h3>P1-2 测绘类：补“精度闭合链”和“成果检验”两类图</h3>
+<li><strong>精度闭合链逻辑图</strong>（逻辑图）：信号词“中误差、闭合差、最弱边、二级检查一级验收”。把“委托精度→手段→实测精度→验收”画成链，是测绘标书最能体现专业的图。</li>
+<li><strong>成果检验流程图</strong>（流程图）：区别于通用“质量控制流程”，节点固定为“作业组自检→项目部互检→质检部专检→监理/业主验收”。</li>
+<li><strong>控制网/水准路线现状图</strong>：用实测模式（图框+指北针+比例尺+图例），标题用“已知点/新设点/检核点”三种符号。</li>
+
+<h3>P1-3 管网类：把“图纸语言”固化为图例库</h3>
+<li><strong>已核实</strong>：<code>配图视觉/行业配图/图例库/管道检测图例库.md</code> 已存在（v1.0，2026-12-12），含缺陷等级 4 色、CJJ 181 高置信代码子集、雨/污/合流线型、检查井、检测起终点、设备符号。<strong>这条不用新建</strong>。</li>
+<li>真正的缺口有两处：① 缺“雨水口、泵站、排放口、雨污分界点”的符号（<code>雨污分流管网拓扑图</code> 模板里写了这些要素，图例库还没登记）；② 缺 <code>工程测量</code> 专属图例库（控制点/水准点/导线点/像控点/图幅线/断面线的符号与颜色）；③ 图例库与 <code>管道检测图件.md</code> 的等级配色口径不一致——图件模板写 2 级 <code>#8FC0EB</code>，图例库写 2 级 <code>#999999</code>，<strong>必须取一个做单一事实源</strong>（建议图例库，因为它是 CJJ 181 口径）。</li>
+<li>规范“管道横纵断面图”的标高/埋深/管径标注顺序，避免 AI 画成“示意图”而非“成果图”。</li>
+
+<h3>P1-4 版式：参考 40 页样例，给三个领域各一张“页面节拍表”</h3>
+<p>从样例提炼 4 类可复用页，写进领域 delta 的“配图类别 × 十一块”映射：</p>
+<p>1. <strong>封面/扉页</strong>：项目名+大图+底部信息条（对应 T01/T03）。</p>
+<p>2. <strong>主图+局部</strong>：一页 1 大图 + 2 小图 + 侧栏短说明（样例第 81、88 页）。</p>
+<p>3. <strong>对照分析页</strong>：左文右多图，图上压蓝底白标签（样例第 14、17 页）。</p>
+<p>4. <strong>章节收束页</strong>：底部蓝色总结条 + 页脚统一（样例第 98、100 页）。</p>
+<li>注意与现有“页面内图元拼版规则”相容：图元仍占 30-40%，不因为样例图好看就改成整页大图。</li>
+
+<h2>五、P2 级建议（体系与数据）</h2>
+
+<li><strong>共享知识库沉淀</strong>：把每次拆解的参考稿风格存成 <code>共享资料/历史标书/&lt;领域&gt;/_md/</code>，并附“版式标签”（封面/主图+局部/对照页/收束页），供后续项目检索复用。</li>
+<li><strong>图元命中可解释</strong>：<code>match_figure</code> 返回“命中数”很好，建议再返回“命中词列表”，便于人工核对为什么选中这张图。</li>
+<li><strong>行业 delta 的“必现原词”做机检</strong>：测绘/勘察的专家敏感措辞（如“先控制后碎部”“二级检查一级验收”）可在 S4 后跑一遍 <code>term_check.py</code>，缺词告警。</li>
+<li><strong>指标一致性</strong>：勘察/测绘的精度指标（如 GNSS 最弱边相对中误差 ≤1/40000、RTK 检核较差 ≤±5cm）在正文、图注、表格三处必须一致，建议并入 <code>check_pages_consistency.py</code> 的抽查项。</li>
+
+<h2>六、实施顺序与工作量（建议）</h2>
+
+<table><thead><tr><th>顺序</th><th>事项</th><th>改动面</th><th>预估</th></tr></thead><tbody>
+<tr><td>1</td><td>P0-1 别名表补词（不要动 s8_figure 逻辑）</td><td><code>领域配置/领域配置统一.md</code> 的 surveying aliases</td><td>0.5 小时</td></tr>
+<tr><td>2</td><td>P0-2 管网 4 图元</td><td><code>领域图元映射.json</code> + <code>管道检测图件.md</code> + <code>行业配图/管网排查.md</code></td><td>1 天</td></tr>
+<tr><td>3</td><td>P0-3 实测四要素软校验</td><td><code>s8_review_contract.py</code> 或 <code>s8a_prompt_check.py</code></td><td>0.5 天</td></tr>
+<tr><td>4</td><td>P0-4 密度口径统一</td><td><code>配图密度调控规则.md</code> + <code>s8_image_planner.py</code></td><td>0.5 天</td></tr>
+<tr><td>5</td><td>P1-1/P1-2 过程图元与精度图</td><td>图元映射 + 图件模板</td><td>1-2 天</td></tr>
+<tr><td>6</td><td>P1-3 管网图例库</td><td><code>图例库/管道检测图例库.md</code></td><td>0.5 天</td></tr>
+<tr><td>7</td><td>P1-4 页面节拍表</td><td>三个领域 delta + 版式说明</td><td>1 天</td></tr>
+</tbody></table>
+
+<h2>七、验收口径（不放水）</h2>
+
+<p>1. <strong>匹配正确</strong>：三类项目名（含“勘察/测绘/管道检测”）各跑一次 <code>s8_figure.py --blob</code>，返回领域、图元、模板路径正确。</p>
+<p>2. <strong>图元齐全</strong>：管网 4 个新图元都有模板段落（用途/信号词/图例/避坑），无占位符残留。</p>
+<p>3. <strong>约束生效</strong>：实测模式 + 有图例图元时，prompt/清单里能出现“四要素”或“先通风再检测”等硬约束。</p>
+<p>4. <strong>口径一致</strong>：密度表与 <code>WEIGHT_TIERS</code> 逐字一致；<code>python3 scripts/s8_common.py --tiers</code> 输出与文档表相同。</p>
+<p>5. <strong>可回退</strong>：所有改动按“文档 + 映射 + 可选脚本”三层分开提交，单层可回滚。</p>
+
+<h2>八、已核实、无需改的项（避免重复提需求）</h2>
+
+<li><strong>图元映射的 <code>领域id</code> 已统一为 <code>surveying</code></strong>（测量 8 条、测绘 5 条都在同一 domain id 下），<code>resolve_project_domains</code> 也已按 name+aliases 匹配，主链路没问题；只需要补别名。</li>
+<li><strong><code>管道检测图例库.md</code> 已存在且内容完整</strong>（4 级色、CJJ 181 代码、线型、设备符号），不需要新建；要补的是雨水口/泵站/排放口/雨污分界点符号，以及统一 2 级配色口径（模板 <code>#8FC0EB</code> vs 图例库 <code>#999999</code>）。</li>
+<li><strong><code>测量测绘图件.md</code> 已有 9 个图元模板</strong>（控制网/航线/像控/水准路线/断面/点云/倾斜摄影/变形监测/地籍），控制网类模板已带“图框+指北针+比例尺+图例”四要素表述；缺的是精度闭合链逻辑图和成果检验流程图这两个“图元”。</li>
+<li><strong><code>配图密度调控规则.md</code> 已自认“以代码为准”</strong>（v11 档位表），所以 P0-4 不是“重写规则”，而是把旧经验表降级成附录、避免两套口径并存。</li>
+
+<h2>九、风险与不做的事</h2>
+
+<li><strong>不把通用图元全部改成行业专属</strong>：13 类通用图元（流程/结构/统计/进度/矩阵等）是三领域共用的基本盘，只在“通用表达不出专业细节”时才新增专业图元。</li>
+<li><strong>不为了配图凑数</strong>：<code>配图密度调控规则</code> 明确“实际张数由有效语义候选决定，不补齐差额”，这条要保持。</li>
+<li><strong>不把参考稿的“整页大图”照搬</strong>：样例里第 3-11 页是整页航拍，但那是“图片展示页”；技术方案正文页仍按“图元 30-40%”执行。</li>
+<li><strong>不虚构图例/参数</strong>：图例库未覆盖的标 <code>【待确认图例】</code>，参数一律回正文与基准库。</li>
+</div></html>
